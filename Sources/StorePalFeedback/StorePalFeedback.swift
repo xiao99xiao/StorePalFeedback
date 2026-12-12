@@ -45,18 +45,24 @@ public final class StorePalFeedback {
     ///   - userEmail: Current user's email (optional — user can fill it in the form).
     ///   - userName: Current user's name (optional — user can fill it in the form).
     ///   - baseURL: Custom API base URL (default: https://storepal.app).
+    ///   - voiceFeedbackEnabled: Opt into iOS voice messages. Also set NSMicrophoneUsageDescription.
     public static func configure(
         apiKey: String,
         userEmail: String? = nil,
         userName: String? = nil,
-        baseURL: URL = URL(string: "https://storepal.app")!
+        baseURL: URL = URL(string: "https://storepal.app")!,
+        voiceFeedbackEnabled: Bool = false
     ) {
         let config = StorePalConfiguration(
             apiKey: apiKey,
             userEmail: userEmail,
             userName: userName,
-            baseURL: baseURL
+            baseURL: baseURL,
+            voiceFeedbackEnabled: voiceFeedbackEnabled
         )
+        #if os(iOS)
+        _ = VoiceRecorder.scratchDirectory
+        #endif
         shared.config = config
         shared.apiClient = APIClient(configuration: config)
         shared.store = ConversationStore(apiKey: apiKey)
@@ -69,7 +75,8 @@ public final class StorePalFeedback {
     public static func clearUserData() {
         shared.store?.clearUserData()
         if let config = shared.config {
-            shared.config = StorePalConfiguration(apiKey: config.apiKey, baseURL: config.baseURL)
+            shared.config = StorePalConfiguration(apiKey: config.apiKey, baseURL: config.baseURL,
+                                                  voiceFeedbackEnabled: config.voiceFeedbackEnabled)
         }
         #if os(macOS)
         shared.windowController?.hidePanel()

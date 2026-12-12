@@ -32,10 +32,11 @@ struct ExampleApp: App {
                 : arguments.contains("--english-errors") ? "/english-errors"
                 : arguments.contains("--strict-server") ? "/strict" : ""
             let email = arguments.contains("--configured-email") ? "someone-else@example.com" : nil
-            StorePalFeedback.configure(apiKey: apiKey, userEmail: email, baseURL: URL(string: "http://127.0.0.1:8766\(path)")!)
+            StorePalFeedback.configure(apiKey: apiKey, userEmail: email, baseURL: URL(string: "http://127.0.0.1:8766\(path)")!,
+                                       voiceFeedbackEnabled: arguments.contains("--voice"))
         } else {
             // Replace with your app-scoped API key from Dashboard → Integrations.
-            StorePalFeedback.configure(apiKey: "sp_live_REPLACE_ME")
+            StorePalFeedback.configure(apiKey: "sp_live_REPLACE_ME", voiceFeedbackEnabled: true)
         }
     }
 

@@ -75,3 +75,34 @@
 
 /* Native release loading indicator accessibility label */
 "release.loading" = "Versionshinweise werden geladen…";
+
+/* Optional voice messages */
+"voice.label" = "Sprachnachricht";
+"voice.record" = "Sprachnachricht aufnehmen";
+"voice.recording" = "Aufnahme läuft";
+"voice.stop" = "Stopp";
+"voice.play" = "Abspielen";
+"voice.pause" = "Pause";
+"voice.use" = "Aufnahme verwenden";
+"voice.again" = "Neu aufnehmen";
+"voice.cancel" = "Abbrechen";
+"voice.hint" = "Bis zu 60 Sekunden. Die Aufnahme bleibt bis zum Senden auf diesem Gerät.";
+"voice.denied" = "Erlaube den Mikrofonzugriff in den Einstellungen oder sende Text.";
+"voice.failed" = "Audio nicht verfügbar. Versuche es erneut oder sende Text.";
+"voice.settings" = "Einstellungen öffnen";
+"voice.short" = "Nimm mindestens eine Sekunde auf.";
+"voice.remove" = "Aufnahme entfernen";
+"voice.discard" = "Entwurf und Aufnahme verwerfen?";
+"voice.keep" = "Weiter bearbeiten";
+"voice.diagnostics" = "App- und Systemversion, Sprache und Hardwaremodell werden mitgesendet.";
+"voice.title" = "Sprachfeedback";
+"voice.hold" = "Zum Sprechen halten";
+"voice.release" = "Zum Beenden loslassen";
+"voice.limit" = "Zum Beenden loslassen · Max. 60 Sek.";
+"voice.text" = "Text schreiben";
+"voice.retake" = "Erneut";
+"voice.previous" = "Letzte Aufnahme behalten";
+"voice.more" = "Weitere Optionen";
+"voice.email" = "E-Mail für Antworten";
+"voice.note" = "Anmerkung (optional)";
+"voice.invalid" = "Gib eine gültige E-Mail-Adresse ein.";

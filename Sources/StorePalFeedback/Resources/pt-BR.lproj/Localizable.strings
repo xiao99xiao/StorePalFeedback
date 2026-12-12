@@ -75,3 +75,34 @@
 
 /* Native release loading indicator accessibility label */
 "release.loading" = "Carregando notas da versão…";
+
+/* Optional voice messages */
+"voice.label" = "Mensagem de voz";
+"voice.record" = "Gravar mensagem de voz";
+"voice.recording" = "Gravando";
+"voice.stop" = "Parar";
+"voice.play" = "Reproduzir";
+"voice.pause" = "Pausar";
+"voice.use" = "Usar gravação";
+"voice.again" = "Gravar novamente";
+"voice.cancel" = "Cancelar";
+"voice.hint" = "Até 60 segundos. O áudio fica neste dispositivo até o envio.";
+"voice.denied" = "Permita o acesso ao microfone nas configurações ou envie texto.";
+"voice.failed" = "Áudio indisponível. Tente de novo ou envie texto.";
+"voice.settings" = "Abrir configurações";
+"voice.short" = "Grave pelo menos um segundo.";
+"voice.remove" = "Remover gravação";
+"voice.discard" = "Descartar o rascunho e a gravação?";
+"voice.keep" = "Continuar editando";
+"voice.diagnostics" = "São incluídos versões do app e do sistema, idioma e modelo.";
+"voice.title" = "Feedback por voz";
+"voice.hold" = "Segure para falar";
+"voice.release" = "Solte para terminar";
+"voice.limit" = "Solte para terminar · Até 60 s";
+"voice.text" = "Escrever mensagem";
+"voice.retake" = "Regravar";
+"voice.previous" = "Manter gravação anterior";
+"voice.more" = "Mais opções";
+"voice.email" = "E-mail para resposta";
+"voice.note" = "Observação (opcional)";
+"voice.invalid" = "Insira um e-mail válido.";

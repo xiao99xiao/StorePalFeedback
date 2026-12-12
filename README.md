@@ -8,7 +8,7 @@ Add to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/xiao99xiao/StorePalFeedback.git", from: "1.3.3"),
+    .package(url: "https://github.com/xiao99xiao/StorePalFeedback.git", from: "1.4.0"),
 ]
 ```
 
@@ -163,9 +163,44 @@ the same built-in translations; raw server diagnostics remain available through 
 
 ## Feedback
 
-On iOS, the feedback sheet includes the form, file attachments through Files, and an inbox for reading and replying to conversations. SDK 1.3.0 reads inbox summaries using private conversation tokens saved on this device. Lists and unread checks do not mark threads seen; opening a thread does. Pagination and pull to refresh remain available. The form requires a name, email, and a message of 10–5,000 characters. Replies accept up to 5,000 characters.
+On iOS, the feedback sheet includes the form, file attachments through Files, and an inbox for reading and replying to conversations. SDK 1.3.0 reads inbox summaries using private conversation tokens saved on this device. Lists and unread checks do not mark threads seen; opening a thread does. Pagination and pull to refresh remain available. Text feedback requires a name, email, and a message of 10–5,000 characters. Replies accept up to 5,000 characters.
 
 On macOS, feedback opens in the existing floating panel. The following window controls and menu commands are macOS only.
+
+### Optional voice messages on iOS (1.4.0)
+
+Recording is off by default. To enable it, add a localized microphone purpose string to
+your app’s Info.plist and configure the SDK once at startup.
+
+```xml
+<key>NSMicrophoneUsageDescription</key>
+<string>Record a voice message to send to our support team with your feedback.</string>
+```
+
+```swift
+StorePalFeedback.configure(apiKey: "sp_live_...", voiceFeedbackEnabled: true)
+```
+
+Without the usage description, the SDK keeps the standard text form.
+
+With voice enabled, opening feedback presents a half-height sheet. Hold the
+microphone to record and release to review. The first press may request
+permission. After granting access, press again to begin. Users can switch to
+text or open their conversations without granting access. Leaving the foreground
+stops recording.
+
+After a 1–60 second take, users can play it, retake it or send it directly.
+A failed retake keeps the previous clip. The only required field is a reply
+email, prefilled from the previous submission or the host app. The SDK uses
+the existing name or the part of the email before `@` as a display name.
+The category defaults to Other unless the app sets `defaultCategory`.
+More options reveals the category, an optional note and file attachments.
+Replies can also include a single recording.
+
+Only Send uploads the audio. Each recording uses one of three attachment slots.
+The original AAC file goes to the private StorePal inbox without transcription.
+Include this optional use of audio in your privacy disclosures. A custom backend
+must accept `audio/mp4` uploads named `voice.m4a` at `/api/v1/feedback/attachments`.
 
 ### Upgrading to 1.3.0
 

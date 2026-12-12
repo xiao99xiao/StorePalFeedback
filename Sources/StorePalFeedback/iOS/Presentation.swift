@@ -15,6 +15,9 @@ extension StorePalFeedback {
     public static func makeViewController() -> UIViewController {
         let controller = UIHostingController(rootView: StorePalFeedbackView())
         controller.modalPresentationStyle = .formSheet
+        if shared.config?.voiceFeedbackEnabled == true, VoiceRecorder.configured {
+            controller.sheetPresentationController?.detents = [.medium(), .large()]
+        }
         return controller
     }
 }

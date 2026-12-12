@@ -75,3 +75,34 @@
 
 /* Native release loading indicator accessibility label */
 "release.loading" = "更新情報を読み込み中…";
+
+/* Optional voice messages */
+"voice.label" = "音声メッセージ";
+"voice.record" = "音声を録音";
+"voice.recording" = "録音中";
+"voice.stop" = "停止";
+"voice.play" = "再生";
+"voice.pause" = "一時停止";
+"voice.use" = "この録音を使う";
+"voice.again" = "録り直す";
+"voice.cancel" = "キャンセル";
+"voice.hint" = "最長60秒。送信するまで録音はこの端末にのみ保存されます。";
+"voice.denied" = "設定でマイクへのアクセスを許可するか、テキストを送信してください。";
+"voice.failed" = "音声を利用できません。再試行するか、テキストを送信してください。";
+"voice.settings" = "設定を開く";
+"voice.short" = "1秒以上録音してください。";
+"voice.remove" = "録音を削除";
+"voice.discard" = "下書きと録音を破棄しますか？";
+"voice.keep" = "編集を続ける";
+"voice.diagnostics" = "アプリと OS のバージョン、言語、機種情報が送信されます。";
+"voice.title" = "音声フィードバック";
+"voice.hold" = "押しながら話す";
+"voice.release" = "離すと終了";
+"voice.limit" = "離すと終了・最長60秒";
+"voice.text" = "文字で入力";
+"voice.retake" = "録り直す";
+"voice.previous" = "前の録音を残す";
+"voice.more" = "その他のオプション";
+"voice.email" = "返信先メールアドレス";
+"voice.note" = "補足（任意）";
+"voice.invalid" = "有効なメールアドレスを入力してください。";

@@ -75,3 +75,34 @@
 
 /* Native release loading indicator accessibility label */
 "release.loading" = "正在加载更新说明…";
+
+/* Optional voice messages */
+"voice.label" = "语音消息";
+"voice.record" = "录制语音";
+"voice.recording" = "正在录音";
+"voice.stop" = "停止";
+"voice.play" = "播放";
+"voice.pause" = "暂停";
+"voice.use" = "使用录音";
+"voice.again" = "重新录制";
+"voice.cancel" = "取消";
+"voice.hint" = "最长 60 秒。发送前，录音只保存在本机。";
+"voice.denied" = "请在设置中允许使用麦克风，也可以直接发送文字。";
+"voice.failed" = "音频暂不可用，请重试或发送文字。";
+"voice.settings" = "打开设置";
+"voice.short" = "请至少录制 1 秒。";
+"voice.remove" = "删除录音";
+"voice.discard" = "放弃这份草稿和录音？";
+"voice.keep" = "继续编辑";
+"voice.diagnostics" = "反馈中会附上应用版本、系统版本、语言及硬件型号。";
+"voice.title" = "语音反馈";
+"voice.hold" = "按住说话";
+"voice.release" = "松开结束";
+"voice.limit" = "松开结束，最长 60 秒";
+"voice.text" = "改用文字";
+"voice.retake" = "重录";
+"voice.previous" = "保留上一段";
+"voice.more" = "更多选项";
+"voice.email" = "联系邮箱";
+"voice.note" = "补充说明（选填）";
+"voice.invalid" = "请输入有效的邮箱地址。";

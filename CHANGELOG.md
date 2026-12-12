@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 — 2026-12-13
+
+- Add opt-in voice feedback on iOS and iPadOS. Set `voiceFeedbackEnabled: true` and provide a localized `NSMicrophoneUsageDescription`.
+- Open a half-height sheet with hold-to-record, a live waveform and a 60-second limit. Release to listen or retake. Upload the audio only on submission.
+- Prefill the reply email after recording. Keep category, notes and attachments under More options. The text form and conversation history remain available without microphone access.
+- Support one voice clip per feedback message or reply, retain successful uploads for retries, and localize the controls in nine languages.
+- Keep existing integrations and the macOS interface unchanged by default.
+
 ## 1.3.3 — 2026-11-21
 
 - Show native AppKit and SwiftUI circular loading indicators while hosted release notes fetch and render their content.

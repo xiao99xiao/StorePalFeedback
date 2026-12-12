@@ -75,3 +75,34 @@
 
 /* Native release loading indicator accessibility label */
 "release.loading" = "Cargando notas de versión…";
+
+/* Optional voice messages */
+"voice.label" = "Mensaje de voz";
+"voice.record" = "Grabar mensaje de voz";
+"voice.recording" = "Grabando";
+"voice.stop" = "Detener";
+"voice.play" = "Reproducir";
+"voice.pause" = "Pausar";
+"voice.use" = "Usar grabación";
+"voice.again" = "Volver a grabar";
+"voice.cancel" = "Cancelar";
+"voice.hint" = "Hasta 60 segundos. El audio se guarda en este dispositivo hasta que lo envíes.";
+"voice.denied" = "Permite el acceso al micrófono en los ajustes o envía texto.";
+"voice.failed" = "Audio no disponible. Vuelve a intentarlo o envía texto.";
+"voice.settings" = "Abrir ajustes";
+"voice.short" = "Graba al menos un segundo.";
+"voice.remove" = "Eliminar grabación";
+"voice.discard" = "¿Descartar el borrador y la grabación?";
+"voice.keep" = "Seguir editando";
+"voice.diagnostics" = "Se incluyen las versiones de la app y del sistema, el idioma y el modelo.";
+"voice.title" = "Comentario de voz";
+"voice.hold" = "Mantén pulsado para hablar";
+"voice.release" = "Suelta para terminar";
+"voice.limit" = "Suelta para terminar · Máximo 60 s";
+"voice.text" = "Escribir un mensaje";
+"voice.retake" = "Repetir";
+"voice.previous" = "Conservar la grabación anterior";
+"voice.more" = "Más opciones";
+"voice.email" = "Correo de contacto";
+"voice.note" = "Añadir una nota (opcional)";
+"voice.invalid" = "Introduce un correo electrónico válido.";

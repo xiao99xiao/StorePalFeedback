@@ -8,13 +8,40 @@ private enum FeedbackTab: Hashable { case compose, conversations }
 public struct StorePalFeedbackView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var model: FeedbackModel
+    @State private var confirmDiscard = false
     @State private var selectedTab = FeedbackTab.compose
+
+    @State private var voice = true
+    @State private var detent: PresentationDetent
+    private var voiceAvailable: Bool { model.voiceEnabled && VoiceRecorder.configured }
 
     public init(context: StorePalFeedbackContext = .init()) {
         _model = StateObject(wrappedValue: FeedbackModel(context: context))
+        let useVoice = StorePalFeedback.shared.config?.voiceFeedbackEnabled == true && VoiceRecorder.configured
+        _detent = State(initialValue: useVoice ? .fraction(0.52) : .large)
     }
 
     public var body: some View {
+        Group {
+            if voiceAvailable && voice {
+                VoiceFeedbackSheet(model: model, detent: $detent, close: close) { history in
+                    selectedTab = history ? .conversations : .compose
+                    detent = .large
+                    voice = false
+                }
+            } else {
+                standardFeedback
+            }
+        }
+        .presentationDetents(voiceAvailable && voice ? [.fraction(0.52), .fraction(0.74), .large] : [.large], selection: $detent)
+        .interactiveDismissDisabled(model.isSubmitting || model.recording != nil)
+        .confirmationDialog(L10n.string("voice.discard"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+            Button(L10n.close, role: .destructive) { dismiss() }
+            Button(L10n.string("voice.keep"), role: .cancel) {}
+        }
+    }
+
+    private var standardFeedback: some View {
         TabView(selection: $selectedTab) {
             NavigationStack {
                 FeedbackForm(model: model)
@@ -22,7 +49,16 @@ public struct StorePalFeedbackView: View {
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button(L10n.close) { dismiss() }.disabled(model.isSubmitting)
+                            Button(L10n.close, action: close).disabled(model.isSubmitting)
+                        }
+                        if voiceAvailable && !model.didSubmit {
+                            ToolbarItem(placement: .primaryAction) {
+                                Button {
+                                    detent = .fraction(0.52)
+                                    voice = true
+                                } label: { Label(L10n.string("voice.title"), systemImage: "mic.fill") }
+                                .disabled(model.isSubmitting)
+                            }
                         }
                     }
             }
@@ -34,17 +70,20 @@ public struct StorePalFeedbackView: View {
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button(L10n.close) { dismiss() }
+                            Button(L10n.close, action: close).disabled(model.isSubmitting)
                         }
                     }
             }
             .tag(FeedbackTab.conversations)
             .tabItem { Label(L10n.string("conversation.title"), systemImage: "bubble.left.and.bubble.right") }
         }
-        .interactiveDismissDisabled(model.isSubmitting)
         .task(id: selectedTab) {
             if selectedTab == .conversations { await model.loadConversations() }
         }
+    }
+
+    private func close() {
+        if model.recording != nil { confirmDiscard = true } else { dismiss() }
     }
 }
 
@@ -86,18 +125,7 @@ private struct FeedbackForm: View {
                         Text(L10n.string("form.message.hint"))
                     }
                     Section {
-                        ForEach(model.attachments) { attachment in
-                            HStack {
-                                Label(attachment.fileName, systemImage: "doc").lineLimit(2)
-                                Spacer()
-                                Button(role: .destructive) {
-                                    model.attachments.removeAll { $0.id == attachment.id }
-                                } label: { Image(systemName: "minus.circle") }
-                                .accessibilityLabel(L10n.attachRemove)
-                            }
-                        }
-                        Button { importing = true } label: { Label(L10n.attach, systemImage: "paperclip") }
-                            .disabled(model.attachments.count >= 3)
+                        FeedbackFiles(model: model, importing: $importing)
                     } footer: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(L10n.attachHint)
@@ -121,14 +149,40 @@ private struct FeedbackForm: View {
                 }
                 .disabled(model.isSubmitting)
                 .scrollDismissesKeyboard(.interactively)
-                .fileImporter(isPresented: $importing,
-                              allowedContentTypes: [.png, .jpeg, .gif, .webP, .pdf, .plainText, UTType(filenameExtension: "log") ?? .plainText],
-                              allowsMultipleSelection: true) { result in
-                    switch result {
-                    case .success(let urls): model.addAttachments(urls)
-                    case .failure: model.errorMessage = L10n.attachReadFailed
-                    }
-                }
+                .feedbackImporter($importing, model: model)
+            }
+        }
+    }
+}
+
+struct FeedbackFiles: View {
+    @ObservedObject var model: FeedbackModel
+    @Binding var importing: Bool
+
+    var body: some View {
+        ForEach(model.otherFiles) { attachment in
+            HStack {
+                Label(attachment.fileName, systemImage: "doc").lineLimit(2)
+                Spacer()
+                Button(role: .destructive) {
+                    model.attachments.removeAll { $0.id == attachment.id }
+                } label: { Image(systemName: "minus.circle").frame(minWidth: 44, minHeight: 44) }
+                .accessibilityLabel(L10n.attachRemove)
+            }
+        }
+        Button { importing = true } label: { Label(L10n.attach, systemImage: "paperclip") }
+            .disabled(model.attachments.count >= 3)
+    }
+}
+
+extension View {
+    func feedbackImporter(_ importing: Binding<Bool>, model: FeedbackModel) -> some View {
+        fileImporter(isPresented: importing,
+                     allowedContentTypes: [.png, .jpeg, .gif, .webP, .pdf, .plainText, UTType(filenameExtension: "log") ?? .plainText],
+                     allowsMultipleSelection: true) { result in
+            switch result {
+            case .success(let urls): model.addAttachments(urls)
+            case .failure: model.errorMessage = L10n.attachReadFailed
             }
         }
     }
@@ -150,7 +204,7 @@ private struct ConversationList: View {
             }
             ForEach(model.conversations) { conversation in
                 NavigationLink {
-                    ConversationView(token: conversation.conversationToken, client: model.client) {
+                    ConversationView(token: conversation.conversationToken, client: model.client, voiceEnabled: model.voiceEnabled) {
                         model.markConversationSeen(conversation.conversationToken)
                     }
                 } label: {
@@ -179,9 +233,13 @@ private struct ConversationList: View {
 private struct ConversationView: View {
     let token: String
     let client: APIClient?
+    let voiceEnabled: Bool
     let onRead: @MainActor () -> Void
     @State private var detail: ConversationDetail?
     @State private var reply = ""
+    @State private var recording: FeedbackDraftAttachment?
+    @State private var confirmDiscard = false
+    @Environment(\.dismiss) private var dismiss
     @State private var errorMessage: String?
     @State private var isSending = false
     @State private var loading = false
@@ -199,6 +257,9 @@ private struct ConversationView: View {
                 Section {
                     TextField(L10n.string("conversation.reply_placeholder"), text: $reply, axis: .vertical)
                         .lineLimit(2...8)
+                    if voiceEnabled && VoiceRecorder.configured {
+                        VoiceMessageButton(clip: recording) { recording = $0 }
+                    }
                     Button {
                         Task { await send() }
                     } label: {
@@ -207,7 +268,7 @@ private struct ConversationView: View {
                             if isSending { Spacer(); ProgressView() }
                         }
                     }
-                    .disabled(reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || reply.utf16.count > 5000 || isSending)
+                    .disabled((recording == nil && reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) || reply.utf16.count > 5000 || isSending)
                 }
                 .disabled(isSending)
             }
@@ -221,6 +282,19 @@ private struct ConversationView: View {
             }
         }
         .navigationTitle(L10n.string("conversation.title"))
+        .interactiveDismissDisabled(recording != nil || isSending)
+        .navigationBarBackButtonHidden(recording != nil || isSending)
+        .toolbar {
+            if recording != nil {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.close) { confirmDiscard = true }.disabled(isSending)
+                }
+            }
+        }
+        .confirmationDialog(L10n.string("voice.discard"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+            Button(L10n.close, role: .destructive) { dismiss() }
+            Button(L10n.string("voice.keep"), role: .cancel) {}
+        }
         .task { await load() }
         .refreshable { await load() }
         .scrollDismissesKeyboard(.interactively)
@@ -246,7 +320,12 @@ private struct ConversationView: View {
         errorMessage = nil
         defer { isSending = false }
         do {
-            _ = try await client.postReply(token: token, message: reply.trimmingCharacters(in: .whitespacesAndNewlines))
+            let text = reply.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty || recording != nil else { return }
+            if let recording { self.recording = try await recording.uploaded(using: client) }
+            _ = try await client.postReply(token: token, message: text.isEmpty ? L10n.string("voice.label") : text,
+                                           attachmentIds: recording?.uploadedID.map { [$0] })
+            recording = nil
             reply = ""
             await load()
         } catch { errorMessage = FeedbackModel.message(for: error) }

@@ -8,6 +8,20 @@ struct FeedbackDraftAttachment: Identifiable {
     let mimeType: String
     let data: Data
     var uploadedID: String?
+    var uploadedAt: Date?
+    var duration: TimeInterval?
+    var levels: [Float] = []
+
+    var isVoice: Bool { duration != nil }
+
+    func uploaded(using client: APIClient) async throws -> Self {
+        if uploadedID != nil, let uploadedAt, Date().timeIntervalSince(uploadedAt) < 50 * 60 { return self }
+        let result = try await client.uploadAttachment(data: data, fileName: fileName, mimeType: mimeType)
+        var file = self
+        file.uploadedID = result.attachmentId
+        file.uploadedAt = Date()
+        return file
+    }
 }
 
 /// A sheet owns its draft and request state; networking and storage are shared with macOS.
@@ -16,6 +30,7 @@ final class FeedbackModel: ObservableObject {
     @Published var name: String
     @Published var email: String
     @Published var category: FeedbackCategory
+    @Published var voiceCategory: FeedbackCategory
     @Published var message = ""
     @Published var attachments: [FeedbackDraftAttachment] = []
     @Published var errorMessage: String?
@@ -27,6 +42,20 @@ final class FeedbackModel: ObservableObject {
     @Published private(set) var hasMore = false
     private var page = 0
 
+    let voiceEnabled: Bool
+    var recording: FeedbackDraftAttachment? { attachments.first(where: \.isVoice) }
+    var otherFiles: [FeedbackDraftAttachment] { attachments.filter { !$0.isVoice } }
+    var remainingVoiceBytes: Int { min(5 * 1024 * 1024, 10 * 1024 * 1024 - otherFiles.reduce(0) { $0 + $1.data.count }) }
+
+    func setRecording(_ file: FeedbackDraftAttachment?) {
+        guard !isSubmitting else { return }
+        guard let file else { attachments = otherFiles; return }
+        guard voiceEnabled, file.isVoice, !file.data.isEmpty, otherFiles.count < 3,
+              file.data.count <= remainingVoiceBytes else { errorMessage = L10n.attachTotalTooLarge; return }
+        attachments = otherFiles + [file]
+        errorMessage = nil
+    }
+
     let client: APIClient?
     private let store: ConversationStore?
     private let context: StorePalFeedbackContext
@@ -35,18 +64,31 @@ final class FeedbackModel: ObservableObject {
     init(context: StorePalFeedbackContext = .init()) {
         self.context = context
         let sdk = StorePalFeedback.shared
+        voiceEnabled = sdk.config?.voiceFeedbackEnabled == true
         client = sdk.apiClient
         store = sdk.store
         name = sdk.store?.resolveName(configName: sdk.config?.userName) ?? ""
         email = sdk.store?.resolveEmail(configEmail: sdk.config?.userEmail) ?? ""
         category = StorePalFeedback.defaultCategory.flatMap(FeedbackCategory.init(rawValue:)) ?? .bug
+        voiceCategory = StorePalFeedback.defaultCategory.flatMap(FeedbackCategory.init(rawValue:)) ?? .other
         addPreparedAttachments(context.attachments)
     }
 
+    // The API requires a display name. Never store a derived name as user input.
+    private var submissionName: String {
+        let supplied = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard recording != nil, supplied.isEmpty || supplied.utf16.count > 200 else { return supplied }
+        return String(email.trimmingCharacters(in: .whitespacesAndNewlines).prefix { $0 != "@" }.prefix(100))
+    }
+
+    var validEmail: Bool {
+        let address = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        return address.utf16.count <= 320 && address.range(of: #"^[^\s@]+@[^\s@]+\.[^\s@]+$"#, options: .regularExpression) != nil
+    }
+
     var canSubmit: Bool {
-        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && name.count <= 200 && email.contains("@")
-            && message.trimmingCharacters(in: .whitespacesAndNewlines).count >= 10
+        !submissionName.isEmpty && submissionName.utf16.count <= 200 && validEmail
+            && (recording != nil || message.trimmingCharacters(in: .whitespacesAndNewlines).count >= 10)
             && message.utf16.count <= 5000 && !isSubmitting
     }
 
@@ -113,23 +155,23 @@ final class FeedbackModel: ObservableObject {
         defer { isSubmitting = false }
         do {
             // Retain successful uploads if a later upload or submission needs a retry.
-            for index in attachments.indices where attachments[index].uploadedID == nil {
-                let file = attachments[index]
-                let result = try await client.uploadAttachment(data: file.data, fileName: file.fileName, mimeType: file.mimeType)
-                attachments[index].uploadedID = result.attachmentId
+            for index in attachments.indices {
+                attachments[index] = try await attachments[index].uploaded(using: client)
             }
+            let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
             let result = try await client.submitFeedback(
-                category: category.rawValue,
-                message: message.trimmingCharacters(in: .whitespacesAndNewlines),
-                name: name.trimmingCharacters(in: .whitespacesAndNewlines),
+                category: (recording == nil ? category : voiceCategory).rawValue,
+                message: text.isEmpty ? L10n.string("voice.label") : text,
+                name: submissionName,
                 email: email.trimmingCharacters(in: .whitespacesAndNewlines),
                 metadata: context.mergedMetadata(device: DeviceMetadata.collect()),
                 attachmentIds: attachments.compactMap(\.uploadedID)
             )
             guard generation == store?.generation, StorePalFeedback.shared.apiClient === client else { throw CancellationError() }
-            store?.savedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !name.isEmpty && name.utf16.count <= 200 { store?.savedName = name.trimmingCharacters(in: .whitespacesAndNewlines) }
             store?.savedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
             store?.saveToken(result.conversationToken)
+            attachments.removeAll(where: \.isVoice)
             didSubmit = true
         } catch {
             errorMessage = Self.message(for: error)
@@ -141,6 +183,7 @@ final class FeedbackModel: ObservableObject {
         attachments = []
         errorMessage = nil
         didSubmit = false
+        voiceCategory = StorePalFeedback.defaultCategory.flatMap(FeedbackCategory.init(rawValue:)) ?? .other
         addPreparedAttachments(context.attachments)
     }
 

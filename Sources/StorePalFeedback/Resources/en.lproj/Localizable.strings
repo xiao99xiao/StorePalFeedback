@@ -75,3 +75,34 @@
 
 /* Native release loading indicator accessibility label */
 "release.loading" = "Loading release notes…";
+
+/* Optional voice messages */
+"voice.label" = "Voice message";
+"voice.record" = "Record voice message";
+"voice.recording" = "Recording";
+"voice.stop" = "Stop";
+"voice.play" = "Play";
+"voice.pause" = "Pause";
+"voice.use" = "Use recording";
+"voice.again" = "Record again";
+"voice.cancel" = "Cancel";
+"voice.hint" = "Up to 60 seconds. Audio stays on this device until you send.";
+"voice.denied" = "Allow microphone access in Settings to record, or send text instead.";
+"voice.failed" = "Audio unavailable. Try again or send text.";
+"voice.settings" = "Open Settings";
+"voice.short" = "Record for at least one second.";
+"voice.remove" = "Remove recording";
+"voice.discard" = "Discard this draft and recording?";
+"voice.keep" = "Keep editing";
+"voice.diagnostics" = "App version, OS, locale, and hardware model are included with your feedback.";
+"voice.title" = "Voice feedback";
+"voice.hold" = "Hold to talk";
+"voice.release" = "Release to finish";
+"voice.limit" = "Release to finish · Up to 60 seconds";
+"voice.text" = "Write instead";
+"voice.retake" = "Retake";
+"voice.previous" = "Keep previous recording";
+"voice.more" = "More options";
+"voice.email" = "Reply email";
+"voice.note" = "Add a note (optional)";
+"voice.invalid" = "Enter a valid email address.";

@@ -18,6 +18,7 @@ final class SDKUITests: XCTestCase {
     func testFeedbackAndConversation() async throws {
         let app = try await launch()
         app.buttons["Send Feedback"].tap()
+        XCTAssertFalse(app.buttons["voice.hold"].exists)
         let name = app.textFields["Name"]
         XCTAssertTrue(name.waitForExistence(timeout: 10))
         name.tap()
@@ -58,6 +59,31 @@ final class SDKUITests: XCTestCase {
         XCTAssertTrue(conversation.waitForExistence(timeout: 10))
         XCTAssertFalse(app.images["Unread reply"].exists, "Opening the thread must immediately clear its local unread indicator")
         capture("capability-inbox-read-after-return", app: app)
+    }
+
+    @MainActor
+    func testVoicePermissionDenialLeavesTextDraftEditable() async throws {
+        XCUIApplication().resetAuthorizationStatus(for: .microphone)
+        let app = try await launch(["--voice"])
+        app.buttons["Send Feedback"].tap()
+        let record = app.buttons["voice.hold"]
+        XCTAssertTrue(record.waitForExistence(timeout: 10))
+        capture("voice-form", app: app)
+        XCTAssertFalse(app.textFields["Email"].exists)
+        XCTAssertFalse(app.buttons["More options"].exists)
+        record.press(forDuration: 0.35)
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let deny = springboard.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don' OR label IN %@", ["不允许", "不允許", "許可しない", "허용 안 함", "Nicht erlauben", "Ne pas autoriser", "No permitir", "Não Permitir"])).firstMatch
+        if deny.waitForExistence(timeout: 4) { deny.tap() }
+        XCTAssertTrue(app.buttons["Open Settings"].waitForExistence(timeout: 5), app.debugDescription)
+        capture("voice-denied", app: app)
+        app.buttons["Write instead"].tap()
+        let message = app.textFields["Message"]
+        message.tap()
+        message.typeText("I can still send text.")
+        XCTAssertEqual(message.value as? String, "I can still send text.")
+        let state = try await fixture("state")
+        XCTAssertEqual(state["submissions"], 0)
     }
 
     @MainActor
